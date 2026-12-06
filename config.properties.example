@@ -1,0 +1,48 @@
+# ToyAgent 默认 LLM 配置示例
+# 复制本文件为 config.properties 并填入你的 OpenAI 兼容 API 信息。
+#
+# 这里的配置就是「服务端默认模型」：
+# - 小程序 / 未在页面上配置模型的用户，全部走这一套；
+# - 页面上自己配了模型的用户，只覆盖模型，Key 留空时也会回退到这里的服务端 Key（Key 不出服务端）；
+# - api-key 留空时自动切换为 Mock 模型，所有场景仍可完整演示。
+#
+# 也可不挂载配置文件，改用 docker run 环境变量直接配置默认模型
+# （优先级：config.properties 非空值 > LLM_* > OPENAI_* > 内置默认；文件里留空不会遮蔽环境变量）：
+#   -e LLM_BASE_URL=https://api.deepseek.com/v1 \
+#   -e LLM_API_KEY=sk-xxx \
+#   -e LLM_MODEL=deepseek-chat
+# 兼容旧变量名：OPENAI_BASE_URL / OPENAI_API_KEY / OPENAI_MODEL
+
+# OpenAI 兼容接口地址（DeepSeek / 通义 / 智谱 / 火山方舟 等均可）
+base-url=https://api.deepseek.com/v1
+
+# API Key（留空则使用 Mock 模型）
+api-key=
+
+# 模型名称
+model=deepseek-chat
+
+# ------------------------------------------------------------------
+# Jev 决策模型（System One）配置 —— 仅 step06 的 JevRouterAgent 使用。
+# 不生成文本，只做结构化判断（choice / noul / score），
+# 返回概率分布 + 校准置信度。协议与 TypeSafe 官方 /v1/systemone 一致，
+# 换厂商（百炼 decision-model-preview / jev-local 等）只改下面三项。
+# jev-api-key 留空时 JevRouterAgent 自动回落 LLM 意图判断，主链路不受影响。
+
+# 决策端口地址
+jev-url=https://geekai.co/api/v1/decisions
+
+# 决策端口 API Key
+jev-api-key=
+
+# 决策模型名称
+jev-model=jev-1.14
+
+# ------------------------------------------------------------------
+# Step09+ MCP 真实对接（JSON-RPC 2.0 over SSE）—— 百度 AppBuilder AI 搜索。
+# Key 不要写进任何被 git 跟踪的文件（GitHub Push Protection 会拦截密钥推送）。
+# 申请入口：https://console.bce.baidu.com/iam/#/iam/apikey/list
+# mcp-search-api-key=粘贴你的百度百炼 API Key（形如 bce 开头的一长串）
+# 也可用完整地址整体覆盖（含 api_key 参数）：
+# mcp-search-url=http://appbuilder.baidu.com/v2/ai_search/mcp/sse?api_key=粘贴你的Key
+# 容器化部署可用环境变量 MCP_SEARCH_URL 指向完整 SSE 地址。
